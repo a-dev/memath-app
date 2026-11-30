@@ -7,7 +7,7 @@
     "build": "astro build && bun scripts/check-links.ts",
     "preview": "astro preview",
     "astro": "astro",
-    "check:astro": "bunx --package=typescript@6.0.3 --package=@astrojs/check@0.9.9 astro-check --root .",
+    "check:astro": "astro sync && bunx --package=typescript@6.0.3 --package=@astrojs/check@0.9.9 astro-check --root .",
     "check": "bun run css:generate && bun run check:astro && bun lint && bun format",
     "lint": "oxlint",
     "format": "oxfmt",
