@@ -1,0 +1,48 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .toc {
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--type-subtitle-size);
+  }
+
+  .ordered-list {
+    margin: var(--space-s) 0 0;
+    padding-inline-start: 1.4em;
+  }
+
+  .item + .item {
+    margin-block-start: var(--space-xs);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    color: var(--color-text);
+    text-decoration-color: var(--color-card-border);
+    text-underline-offset: 0.2em;
+  }
+
+  .link:hover {
+    color: var(--site-accent);
+  }
+
+  @media (min-width: 960px) {
+    .toc {
+      position: sticky;
+      inset-block-start: var(--space-l);
+      max-height: calc(100dvh - 2 * var(--space-l));
+      overflow-y: auto;
+    }
+
+    .link {
+      min-height: auto;
+      padding-block: 0.2em;
+    }
+  }
+}

@@ -1,0 +1,66 @@
+---
+import atoms from '#styles/atoms.module.css';
+import styles from './play-story.module.css';
+---
+
+<section
+  class:list={[atoms.containerWide, styles.playStory]}
+  aria-labelledby="play-story-title"
+  lang="en"
+>
+  <div class={styles.storyCopy}>
+    <span class:list={[styles.decoration, styles.plus]} aria-hidden="true">
+      +
+    </span>
+    <span class:list={[styles.decoration, styles.times]} aria-hidden="true">
+      ×
+    </span>
+    <span class:list={[styles.decoration, styles.divide]} aria-hidden="true">
+      ÷
+    </span>
+    <span class:list={[styles.decoration, styles.minus]} aria-hidden="true">
+      −
+    </span>
+    <span class:list={[styles.decoration, styles.times2]} aria-hidden="true">
+      ×
+    </span>
+    <span class:list={[styles.decoration, styles.plus2]} aria-hidden="true">
+      +
+    </span>
+    <p class={styles.text} id="play-story-title">
+      <strong class={styles.strong}>7</strong> plus <strong class={styles.strong}>4</strong>. It
+      sums up to <strong class={styles.strong}>11</strong>, easy enough. Now subtract{' '}
+      <strong class={styles.strong}>2</strong>. Are you still holding{' '}
+      <strong class={styles.strong}>9</strong> when the multiplication sign flashes up? That moment
+      is what makes Memath fun. Each symbol disappears as the next one arrives.
+    </p>
+
+    <p class={styles.text}>
+      Think it’ll be easy? The numbers get bigger, the rounds get longer, and there’s less time to
+      think. You’re keeping the rhythm, calculating, holding the running total in your head, and
+      thinking back a few steps to spot a shortcut, all at once.
+    </p>
+
+    <p class:list={[styles.reward, styles.text]}>
+      But getting it right feels <em class={styles.emphasis}>so good.</em>
+    </p>
+
+    <p class={styles.text}>
+      Learn the rhythm in a guided tutorial, then play “Campaign”. Each level gives you ten rounds
+      to earn up to three stars. For a shorter session, try a{' '}
+      <strong class={styles.strong}>five-round “Warm-up”.</strong>
+    </p>
+
+    <p class={styles.text}>
+      Want to see how far you can go? Take on the boss at the end of each tier, see how long you can
+      last on <strong class={styles.strong}>three lives in “Endless”,</strong> or build a level
+      around the operator that keeps tripping you up.
+    </p>
+
+    <p class={styles.text}>
+      Want more? Create your own levels: choose the operators, number range, number count and speed,
+      and decide whether to include negative numbers. Stats show how accurate you are with each
+      operator, so you can spend a few rounds on the one that needs practice.
+    </p>
+  </div>
+</section>

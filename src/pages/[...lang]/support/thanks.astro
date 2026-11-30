@@ -1,0 +1,20 @@
+---
+import StatusPage from '../../../components/StatusPage.astro';
+import { thanks } from '../../../i18n/support';
+import type { Lang } from '../../../i18n/ui';
+import { langPaths, localizedPath } from '../../../i18n/utils';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const copy = thanks[lang];
+const links = [
+  { href: localizedPath('/support', lang), label: copy.back },
+  { href: localizedPath('/', lang), label: copy.home },
+];
+---
+
+<BaseLayout title={copy.title} description={copy.description} noindex>
+  <StatusPage heading={copy.heading} body={copy.body} links={links} />
+</BaseLayout>

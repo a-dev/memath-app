@@ -1,0 +1,42 @@
+---
+import { isLive, type Store } from '../config/stores';
+import type { Lang } from '../i18n/ui';
+import { t } from '../i18n/utils';
+import { url } from '../lib/url';
+
+import styles from './store-badge.module.css';
+
+interface Props {
+  store: Store;
+  lang: Lang;
+}
+
+const { store, lang } = Astro.props;
+const tr = t(lang);
+
+const APPLE_LOCALE: Record<string, string> = { en: 'en-us', es: 'es-es', de: 'de-de', ja: 'ja-jp' };
+const live = isLive(store);
+const alt = tr(store.id === 'app-store' ? 'badge.appStore' : 'badge.googlePlay');
+const apple = APPLE_LOCALE[lang] ?? 'en-us';
+const light =
+  store.id === 'app-store'
+    ? url(`/badges/app-store-black-${apple}.svg`)
+    : url(`/badges/google-play-${lang}.png`);
+const dark = store.id === 'app-store' ? url(`/badges/app-store-white-${apple}.svg`) : light;
+// Intrinsic sizes, so the badge reserves its space before it loads.
+const [width, height] = store.id === 'app-store' ? [120, 40] : [646, 250];
+const Tag = live ? 'a' : 'div';
+---
+
+<Tag
+  class={styles.badge}
+  href={live ? store.url : undefined}
+  aria-disabled={live ? undefined : 'true'}
+  data-store={store.id}
+>
+  <picture class={styles.picture}>
+    {dark !== light && <source srcset={dark} media="(prefers-color-scheme: dark)" />}
+    <img class={styles.image} src={light} alt={alt} width={width} height={height} />
+  </picture>
+  {!live && <span class={styles.label}>{tr('badge.comingSoon')}</span>}
+</Tag>

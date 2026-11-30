@@ -1,0 +1,21 @@
+---
+import { STORES, type Store } from '../config/stores';
+import type { Lang } from '../i18n/ui';
+import StoreBadge from './StoreBadge.astro';
+
+import styles from './store-badges.module.css';
+
+interface Props {
+  class?: string;
+  lang: Lang;
+  stores?: readonly Store[];
+}
+
+const { lang, stores = STORES } = Astro.props;
+---
+
+<div class:list={[styles.badges, Astro.props.class]}>
+  {stores.map((store) => (
+    <StoreBadge store={store} lang={lang} />
+  ))}
+</div>

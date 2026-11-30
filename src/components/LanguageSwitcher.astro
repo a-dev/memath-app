@@ -1,0 +1,32 @@
+---
+import { LANG_NAMES, LOCALES, type Lang } from '../i18n/ui';
+import { localizedPath, pagePath, t } from '../i18n/utils';
+
+import styles from './language-switcher.module.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const current = pagePath(Astro.url);
+const path = current === '/404' ? '/' : current;
+---
+
+<nav aria-label={t(lang)('lang.label')}>
+  <ul class={styles.list}>
+    {LOCALES.map((locale) => (
+      <li>
+        <a
+          class={styles.link}
+          href={localizedPath(path, locale)}
+          lang={locale}
+          hreflang={locale}
+          aria-current={locale === lang ? 'page' : undefined}
+        >
+          {LANG_NAMES[locale]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

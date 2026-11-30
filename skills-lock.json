@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "skills": {
+    "css-modules": {
+      "source": "a-dev/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend/css-modules/SKILL.md",
+      "computedHash": "7976154ff8f7c87e1504f999eb2a228b7a49ae891b5e2df2b011b94a1e50265e"
+    },
+    "css-modules-setup": {
+      "source": "a-dev/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend/css-modules-setup/SKILL.md",
+      "computedHash": "248a89636c9a770ebd4f728dcc8679f3e1950167497320698bea5713a379019e"
+    },
+    "humanizer-de": {
+      "source": "marmbiz/humanizer-de",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "fd32e27b6015060baab061ab3704ef544ce287695a5796858d0dbaa904b4b4d1"
+    },
+    "humanizer-es": {
+      "source": "jaimeberdejo/humanizer-es",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "ddba216c99ae7052a969e4900232c95f5279c472e829978aaa87b2544d0e80a4"
+    },
+    "humanizer-ja": {
+      "source": "gonta223/humanizer-ja",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "8892610bf6ea7dff28e97be9136b35043c6b7bb687c3d2a336e0587a94c3d5ee"
+    }
+  }
+}

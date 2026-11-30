@@ -1,0 +1,40 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-m);
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    font-size: 2.25rem;
+
+    @media (min-width: 960px) {
+      font-size: 4rem;
+    }
+  }
+
+  .list {
+    display: flex;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .navigation .link {
+    padding-inline: var(--space-m);
+    font-family: var(--type-header-family);
+    font-weight: var(--type-header-weight);
+  }
+
+  .navigation .link:hover {
+    border-color: var(--site-accent);
+  }
+}

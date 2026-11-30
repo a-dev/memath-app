@@ -1,0 +1,82 @@
+@import '#styles/layers.css';
+
+@layer atoms {
+  .root {
+    max-width: var(--site-content-width);
+  }
+
+  .root > * + * {
+    margin-block-start: 1em;
+  }
+
+  .root h1 {
+    font-size: clamp(2rem, 1.25rem + 4vw, 2.75rem);
+  }
+
+  .root h2 {
+    margin-block-start: 2em;
+    font-size: var(--type-header-size);
+  }
+
+  .root h3 {
+    margin-block-start: 1.5em;
+    font-size: var(--type-subtitle-size);
+  }
+
+  .root :is(h2, h3) + :not(h2, h3) {
+    margin-block-start: 0.5em;
+  }
+
+  .root :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .root li + li {
+    margin-block-start: 0.35em;
+  }
+
+  .root li::marker {
+    color: var(--color-text-secondary);
+  }
+
+  .root code {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-s);
+    background: var(--color-field-fill);
+  }
+
+  .root [data-table-wrap] {
+    overflow-x: auto;
+  }
+
+  .root table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+
+  .root :is(th, td) {
+    padding-block: var(--space-s);
+    padding-inline: 0 var(--space-m);
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .root th {
+    font-weight: 600;
+  }
+
+  .root hr {
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .root blockquote {
+    padding-inline-start: var(--space-m);
+    border-inline-start: 3px solid var(--color-card-border);
+    color: var(--color-text-secondary);
+  }
+}

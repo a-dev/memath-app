@@ -1,0 +1,64 @@
+---
+import atoms from '#styles/atoms.module.css';
+import utilities from '#styles/utilities.module.css';
+import styles from './symbol-demo.module.css';
+interface Props {
+  /** Read by screen readers instead of the animation. */
+  label: string;
+  pauseLabel: string;
+  playLabel: string;
+}
+
+const { label, pauseLabel, playLabel } = Astro.props;
+const SYMBOLS = ['7', '+', '4', '−', '2', '×', '3'];
+const OPERAND_COUNT = 4;
+---
+
+<figure class:list={[atoms.surface, styles.demo]} data-symbol-demo>
+  <div class={styles.stage} aria-hidden="true">
+    {SYMBOLS.map((symbol, i) => (
+      <span class={styles.symbol} style={{ '--_index': i }}>
+        {symbol}
+      </span>
+    ))}
+    <p class={styles.result}>
+      <span class={styles.expression}>(7 + 4 − 2) × 3</span>
+      <span class={styles.answer}>= 27</span>
+    </p>
+  </div>
+  <div class={styles.controls}>
+    <ol class={styles.dots} aria-hidden="true">
+      {Array.from({ length: OPERAND_COUNT }, () => (
+        <li class={styles.item} />
+      ))}
+    </ol>
+    <button
+      type="button"
+      class={styles.toggle}
+      aria-pressed="false"
+      aria-label={pauseLabel}
+      data-pause-label={pauseLabel}
+      data-play-label={playLabel}
+    >
+      <span aria-hidden="true">❚❚</span>
+    </button>
+  </div>
+  <figcaption class={utilities.visuallyHidden}>{label}</figcaption>
+</figure>
+
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-symbol-demo]')) {
+    const button = demo.querySelector<HTMLButtonElement>('button[data-pause-label]');
+    if (!button) continue;
+    const icon = button.querySelector('span');
+    button.addEventListener('click', () => {
+      const paused = demo.toggleAttribute('data-paused');
+      button.setAttribute('aria-pressed', String(paused));
+      button.setAttribute(
+        'aria-label',
+        paused ? (button.dataset.playLabel ?? '') : (button.dataset.pauseLabel ?? ''),
+      );
+      if (icon) icon.textContent = paused ? '▶' : '❚❚';
+    });
+  }
+</script>

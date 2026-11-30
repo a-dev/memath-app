@@ -1,0 +1,257 @@
+---
+import { SUPPORT_EMAIL, WEB3FORMS_KEY, WEB3FORMS_PLACEHOLDER } from '../config/site';
+import { feedbackForm } from '../i18n/support';
+import type { Lang } from '../i18n/ui';
+import { localizedPath } from '../i18n/utils';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './feedback-form.module.css';
+
+interface Props {
+  lang: Lang;
+  accessKey?: string;
+}
+
+const { lang, accessKey = WEB3FORMS_KEY } = Astro.props;
+const copy = feedbackForm[lang];
+const subject = `${feedbackForm.en.subject} [${lang}]`;
+const live = accessKey !== WEB3FORMS_PLACEHOLDER;
+const thanks = new URL(localizedPath('/support/thanks', lang), Astro.site ?? Astro.url).href;
+const topics = [
+  copy.topicBug,
+  copy.topicIdea,
+  copy.topicQuestion,
+  copy.topicPurchase,
+  copy.topicOther,
+];
+---
+
+<form
+  class={styles.feedback}
+  data-feedback-form
+  method="POST"
+  action={live ? 'https://api.web3forms.com/submit' : `mailto:${SUPPORT_EMAIL}`}
+  enctype={live ? undefined : 'text/plain'}
+  data-live={live ? '' : undefined}
+  data-email={SUPPORT_EMAIL}
+  data-subject={subject}
+  data-sending={copy.sending}
+>
+  {live && (
+    <>
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="subject" value={subject} />
+      <input type="hidden" name="from_name" value="Memath site" />
+      <input type="hidden" name="redirect" value={thanks} />
+      <input
+        type="checkbox"
+        name="botcheck"
+        class={styles.botcheck}
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </>
+  )}
+
+  <div class={styles.field}>
+    <label class={styles.label} for="fb-topic">
+      {copy.topic}
+    </label>
+    <select class={styles.select} id="fb-topic" name="topic">
+      {topics.map((topic) => (
+        <option selected={topic === copy.topicQuestion}>{topic}</option>
+      ))}
+    </select>
+  </div>
+
+  <div class={styles.field}>
+    <label class={styles.label} for="fb-message">
+      {copy.message}
+    </label>
+    <textarea
+      class={styles.textarea}
+      id="fb-message"
+      name="message"
+      required
+      minlength="10"
+      maxlength="5000"
+      rows="6"
+      aria-describedby="fb-message-hint fb-message-error"
+    ></textarea>
+    <p class={styles.hint} id="fb-message-hint">
+      {copy.messageHint}
+    </p>
+    <p class={styles.error} id="fb-message-error">
+      {copy.messageError}
+    </p>
+  </div>
+
+  <div class={styles.field}>
+    <label class={styles.label} for="fb-email">
+      {copy.email}
+    </label>
+    <input
+      class={styles.input}
+      id="fb-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      spellcheck="false"
+      aria-describedby="fb-email-hint fb-email-error"
+    />
+    <p class={styles.hint} id="fb-email-hint">
+      {copy.emailHint}
+    </p>
+    <p class={styles.error} id="fb-email-error">
+      {copy.emailError}
+    </p>
+  </div>
+
+  <div class={styles.row}>
+    <div class={styles.field}>
+      <label class={styles.label} for="fb-platform">
+        {copy.platform}
+      </label>
+      <select class={styles.select} id="fb-platform" name="platform">
+        <option value="">{copy.platformNone}</option>
+        <option>iOS</option>
+        <option>Android</option>
+      </select>
+    </div>
+
+    <div class={styles.field}>
+      <label class={styles.label} for="fb-version">
+        {copy.app}
+      </label>
+      <input
+        class={styles.input}
+        id="fb-version"
+        name="app_version"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="40"
+        aria-describedby="fb-version-hint"
+      />
+      <p class={styles.hint} id="fb-version-hint">
+        {copy.appHint}
+      </p>
+    </div>
+  </div>
+
+  <button class:list={[atoms.button, atoms.buttonPrimary, styles.submit]} type="submit">
+    {copy.submit}
+  </button>
+  <p class={styles.note}>
+    {live ? copy.note : copy.offline}{' '}
+    <a
+      class={styles.link}
+      href={`${localizedPath('/privacy', lang)}#the-website-and-the-support-form`}
+    >
+      {copy.noteLink}
+    </a>
+  </p>
+
+  <div role="status" aria-live="polite">
+    <p class={styles.success} data-feedback-success hidden>
+      {copy.success}
+    </p>
+    <p class={styles.failure} data-feedback-failure hidden>
+      {live ? copy.error : copy.offlineReady}{' '}
+      <a class={styles.link} data-feedback-mail href={`mailto:${SUPPORT_EMAIL}`}>
+        {live ? copy.errorMail : copy.offlineMail}
+      </a>
+    </p>
+  </div>
+</form>
+
+<script>
+  const MAX_URL = 1800;
+
+  function mailtoFor(form: HTMLFormElement, subject: string): string {
+    const data = new FormData(form);
+    const field = (name: string) => String(data.get(name) ?? '').trim();
+    const head = [
+      `Topic: ${field('topic')}`,
+      field('platform') && `Platform: ${field('platform')}`,
+      field('app_version') && `App version: ${field('app_version')}`,
+    ].filter(Boolean);
+    const prefix = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      `${head.join('\n')}\n\n`,
+    )}`;
+    const message = field('message');
+    const href = prefix + encodeURIComponent(message);
+    if (href.length <= MAX_URL) return href;
+
+    const ellipsis = encodeURIComponent('…');
+    const budget = MAX_URL - prefix.length - ellipsis.length;
+    let encoded = '';
+    let trimmed = '';
+    for (const character of message) {
+      const next = encodeURIComponent(character);
+      if (encoded.length + next.length > budget) break;
+      encoded += next;
+      if (character.trim()) trimmed = encoded;
+    }
+    return prefix + trimmed + ellipsis;
+  }
+
+  const syncFieldValidity = (event: Event) => {
+    const el = event.target as HTMLElement;
+    if (!el.matches?.('input, select, textarea')) return;
+    if (el.matches(':user-invalid')) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-feedback-form]')) {
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const success = form.querySelector('[data-feedback-success]') as HTMLElement;
+    const failure = form.querySelector('[data-feedback-failure]') as HTMLElement;
+    const mail = failure.querySelector('a[data-feedback-mail]') as HTMLAnchorElement;
+    const label = button.textContent ?? '';
+
+    form.addEventListener('blur', syncFieldValidity, true);
+    form.addEventListener('input', syncFieldValidity);
+    form.addEventListener('change', syncFieldValidity);
+
+    const show = (which: 'success' | 'failure' | null) => {
+      success.hidden = which !== 'success';
+      failure.hidden = which !== 'failure';
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = String(new FormData(form).get('topic') ?? '');
+      const subject = `${form.dataset.subject}: ${topic}`;
+      show(null);
+
+      if (!form.hasAttribute('data-live')) {
+        mail.href = mailtoFor(form, subject);
+        show('failure');
+        return;
+      }
+
+      const subjectField = form.elements.namedItem('subject') as HTMLInputElement | null;
+      if (subjectField) subjectField.value = subject;
+      button.disabled = true;
+      button.textContent = form.dataset.sending ?? label;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const result = (await response.json().catch(() => ({}))) as { success?: boolean };
+        if (!response.ok || result.success !== true) throw new Error('not sent');
+        form.reset();
+        show('success');
+      } catch {
+        mail.href = mailtoFor(form, subject);
+        show('failure');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  }
+</script>

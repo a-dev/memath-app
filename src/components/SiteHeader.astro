@@ -1,0 +1,41 @@
+---
+import type { Lang } from '../i18n/ui';
+import { localizedPath, t } from '../i18n/utils';
+import Wordmark from './Wordmark.astro';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './site-header.module.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const here = Astro.url.pathname.replace(/\.html$/, '');
+const links = [
+  { href: localizedPath('/help', lang), label: tr('nav.help') },
+  { href: localizedPath('/support', lang), label: tr('nav.support') },
+];
+---
+
+<header class:list={[atoms.containerWide, styles.siteHeader]}>
+  <a class={styles.home} href={localizedPath('/', lang)} aria-label={tr('nav.home')}>
+    <Wordmark />
+  </a>
+  <nav class={styles.navigation} aria-label={tr('nav.label')}>
+    <ul class={styles.list}>
+      {links.map(({ href, label }) => (
+        <li>
+          <a
+            class:list={[atoms.button, styles.link, here === href && atoms.buttonPrimary]}
+            href={href}
+            aria-current={here === href ? 'page' : undefined}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>

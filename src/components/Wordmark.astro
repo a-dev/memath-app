@@ -1,0 +1,78 @@
+---
+import { LOGO_LETTERS, LOGO_SLASH, LOGO_VIEWBOX } from './wordmark-paths';
+
+import styles from './wordmark.module.css';
+
+interface Props {
+  class?: string;
+}
+
+const LETTER_CENTERS = [37.4, 91.9, 146.6, 227.3, 266.7, 305.1];
+const BASELINE = 71;
+const SLASH_PIVOT = { x: 182, y: 91 };
+---
+
+<svg
+  class:list={[styles.wordmark, Astro.props.class]}
+  data-wordmark
+  viewBox={LOGO_VIEWBOX}
+  aria-hidden="true"
+  focusable="false"
+>
+  {LOGO_LETTERS.map((d, i) => (
+    <g
+      class={styles.letter}
+      data-letter
+      style={{ '--_origin': `${LETTER_CENTERS[i]}px ${BASELINE}px` }}
+    >
+      <path d={d} fill="var(--color-text)" />
+      <path data-flash d={d} fill="var(--color-logo-slash-first)" opacity="0" />
+    </g>
+  ))}
+  <path
+    class={styles.slash}
+    data-slash
+    d={LOGO_SLASH}
+    fill="var(--color-logo-slash-first)"
+    style={{ '--_origin': `${SLASH_PIVOT.x}px ${SLASH_PIVOT.y}px` }}
+  />
+</svg>
+
+<script>
+  import { letterFlash, slashAngle, slashColor, START_MS } from './logo-metronome';
+
+  const COLORS = ['first', 'second', 'third'].map((n) => `var(--color-logo-slash-${n})`);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const svg of document.querySelectorAll<SVGSVGElement>('svg[data-wordmark]')) {
+    const letters = [...svg.querySelectorAll<SVGGElement>('[data-letter]')];
+    const flashes = letters.map((g) => g.querySelector<SVGPathElement>('[data-flash]')!);
+    const slash = svg.querySelector<SVGPathElement>('[data-slash]')!;
+    let frame = 0;
+    let t0 = 0;
+
+    const draw = (ms: number) => {
+      slash.style.setProperty('--_transform', `rotate(${slashAngle(ms)}deg)`);
+      slash.setAttribute('fill', COLORS[slashColor(ms)]);
+      letters.forEach((g, i) => {
+        const f = letterFlash(ms, i);
+        g.style.setProperty('--_transform', `scale(${f.scaleX}, ${f.scaleY})`);
+        flashes[i].setAttribute('opacity', String(f.opacity));
+        flashes[i].setAttribute('fill', COLORS[f.color]);
+      });
+    };
+    const tick = (now: number) => {
+      t0 ||= now;
+      draw(START_MS + now - t0);
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      t0 = 0;
+      draw(START_MS);
+      if (!motion.matches) frame = requestAnimationFrame(tick);
+    };
+    motion.addEventListener('change', sync);
+    sync();
+  }
+</script>

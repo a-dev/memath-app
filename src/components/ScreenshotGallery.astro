@@ -1,0 +1,33 @@
+---
+import type { Screen } from '../i18n/landing';
+import AppScreen from './AppScreen.astro';
+
+import styles from './screenshot-gallery.module.css';
+
+interface Props {
+  screens: readonly Screen[];
+  lang: string;
+  label: string;
+  prevLabel: string;
+  nextLabel: string;
+}
+
+const { screens, lang, label, prevLabel, nextLabel } = Astro.props;
+---
+
+<!-- tabindex: a scrolling region must be reachable by keyboard so arrow keys can scroll it. -->
+<ul
+  class={styles.gallery}
+  aria-label={label}
+  tabindex="0"
+  style={{
+    '--_prev-label': JSON.stringify(prevLabel),
+    '--_next-label': JSON.stringify(nextLabel),
+  }}
+>
+  {screens.map(({ name, alt }) => (
+    <li class={styles.phone}>
+      <AppScreen size="gallery" name={name} alt={alt} lang={lang} />
+    </li>
+  ))}
+</ul>

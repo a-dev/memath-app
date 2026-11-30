@@ -1,0 +1,36 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .section {
+    margin-block-start: var(--site-section-space);
+    text-align: center;
+  }
+
+  .code {
+    font-family: var(--font-digits);
+    font-weight: 500;
+    font-size: clamp(6rem, 2rem + 20vw, 10rem);
+    line-height: 1;
+    color: var(--color-error);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .title {
+    margin-block: var(--space-m) var(--space-s);
+    font-size: var(--type-headline-size);
+  }
+
+  .text {
+    color: var(--color-text-secondary);
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+}

@@ -1,0 +1,70 @@
+---
+import bodyFont from '@fontsource/outfit/files/outfit-latin-400-normal.woff2?url';
+
+import Seo from '../components/Seo.astro';
+
+import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { DEFAULT_LANG } from '../i18n/ui';
+import { getLang, t } from '../i18n/utils';
+import { url } from '../lib/url';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './base-layout.module.css';
+
+interface Props {
+  /** Page name; omit on the Landing page. */
+  title?: string;
+  description: string;
+  ogImage?: string;
+  noindex?: boolean;
+  /** False when the page shows English content under a localized URL (8.1): adds a note. */
+  translated?: boolean;
+  /** Structured FAQ entries, when this page visibly includes an FAQ. */
+  faqItems?: readonly { question: string; answer: string }[];
+}
+
+const lang = getLang(Astro.url);
+const tr = t(lang);
+const { translated = true } = Astro.props;
+const fallback = !translated && lang !== DEFAULT_LANG;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    {lang !== 'ja' && (
+      <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    )}
+    <Seo lang={lang} {...Astro.props} />
+    <slot name="head" />
+  </head>
+  <body class={styles.body}>
+    <a class:list={[atoms.button, atoms.buttonPrimary, styles.skipLink]} href="#main">
+      {tr('skip.main')}
+    </a>
+    <SiteHeader lang={lang} />
+    <main class={styles.main} id="main" tabindex="-1">
+      {fallback && (
+        <p class:list={[atoms.surface, styles.untranslated]} role="note">
+          {tr('untranslated.note')}
+        </p>
+      )}
+      {fallback ? (
+        <div lang={DEFAULT_LANG}>
+          <slot />
+        </div>
+      ) : (
+        <slot />
+      )}
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>

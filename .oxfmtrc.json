@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "ignorePatterns": [
+    "dist/",
+    "bun.lock",
+    ".astro/",
+    "node_modules/",
+    ".agents/",
+    ".claude/",
+    ".github/",
+    ".vscode/"
+  ],
+  "tabWidth": 2,
+  "useTabs": false,
+  "trailingComma": "all",
+  "sortImports": {},
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "options": {
+        "sortImports": {
+          "customGroups": [
+            {
+              "groupName": "styles",
+              "elementNamePattern": ["#styles", "#styles/**", "*.module.css"]
+            }
+          ],
+          "groups": [
+            ["builtin", "external"],
+            ["parent", "sibling", "index"],
+            ["style", "styles"],
+            "unknown"
+          ]
+        }
+      }
+    }
+  ],
+  "astro": true
+}

@@ -1,0 +1,23 @@
+---
+import StatusPage from '../components/StatusPage.astro';
+import { DEFAULT_LANG } from '../i18n/ui';
+import { localizedPath, t } from '../i18n/utils';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lang = DEFAULT_LANG;
+const tr = t(lang);
+const links = [
+  { href: localizedPath('/', lang), label: tr('notFound.home') },
+  { href: localizedPath('/help', lang), label: tr('nav.help') },
+  { href: localizedPath('/support', lang), label: tr('nav.support') },
+];
+---
+
+<BaseLayout title={tr('notFound.title')} description={tr('notFound.description')} noindex>
+  <StatusPage
+    code="404"
+    heading={tr('notFound.heading')}
+    body={tr('notFound.body')}
+    links={links}
+  />
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+import atoms from '#styles/atoms.module.css';
+import styles from './help-toc.module.css';
+interface Props {
+  label: string;
+  sections: readonly { anchor: string; title: string }[];
+}
+
+const { label, sections } = Astro.props;
+---
+
+<nav class:list={[atoms.surface, styles.toc]} aria-labelledby="help-toc-heading">
+  <h2 class={styles.heading} id="help-toc-heading">
+    {label}
+  </h2>
+  <ol class={styles.orderedList}>
+    {sections.map(({ anchor, title }) => (
+      <li class={styles.item}>
+        <a class={styles.link} href={`#${anchor}`}>
+          {title}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,121 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .groups {
+    display: grid;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: stretch;
+  }
+
+  .group {
+    --group-accent: var(--site-accent-fill);
+    min-inline-size: 0;
+    padding: var(--space-l);
+    border: 1px solid color-mix(in oklab, var(--group-accent) 24%, var(--color-border));
+    border-radius: var(--radius-xl);
+    background: linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--group-accent) 7%, var(--color-background)),
+      var(--color-background) 70%
+    );
+  }
+
+  .group[data-mark='+'],
+  .group[data-mark='∑'] {
+    --group-accent: var(--color-success-border);
+  }
+
+  .group[data-mark='%'],
+  .group[data-mark='∉'] {
+    --group-accent: var(--color-life);
+  }
+
+  .subtitle {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-m);
+    font-family: var(--type-subtitle-family);
+    font-size: 1.5rem;
+    font-weight: var(--type-subtitle-weight);
+    line-height: 1.4;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-m);
+    background: var(--group-accent);
+    color: var(--color-accent-text);
+    font-family: var(--font-digits);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .mark > .glyph {
+    /* Fredoka’s math glyphs sit below the visual center of their line box. */
+    transform: translateY(-0.1em);
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-m);
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-s);
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .item:not(:last-child) {
+    padding-block-end: var(--space-m);
+    border-block-end: 1px solid color-mix(in oklab, var(--group-accent) 15%, var(--color-border));
+  }
+
+  .item-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  @media (min-width: 760px) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .group {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: auto auto auto;
+      grid-template-rows: subgrid;
+      row-gap: var(--space-l);
+    }
+
+    .list {
+      grid-row: span 2;
+      grid-template-rows: auto auto;
+      grid-template-rows: subgrid;
+      margin-block-start: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .item {
+      font-size: 1.125rem;
+    }
+  }
+}

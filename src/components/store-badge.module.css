@@ -1,0 +1,43 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .badge {
+    /* The visible height of both badges. Google's PNG has padding built in: its badge body is
+       about 168 of its 250 px, so the image is drawn taller and the padding is pulled in. */
+    --badge-height: 48px;
+    --play-scale: calc(250 / 168);
+
+    @media (width < 400px) {
+      --badge-height: 40px;
+    }
+
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    text-decoration: none;
+  }
+
+  .image {
+    height: var(--badge-height);
+    width: auto;
+    /* The reset's max-width: 100% would squash Google's padded PNG out of its aspect ratio. */
+    max-width: none;
+  }
+
+  .badge[data-store='google-play'] .image {
+    height: calc(var(--badge-height) * var(--play-scale));
+    margin-block: calc(var(--badge-height) * (1 - var(--play-scale)) / 2);
+    margin-inline: calc(var(--badge-height) * (1 - var(--play-scale)) / 2);
+  }
+
+  .badge[aria-disabled='true'] .picture {
+    opacity: var(--site-badge-soon-opacity);
+  }
+
+  .label {
+    font-size: var(--type-caption-size);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+}

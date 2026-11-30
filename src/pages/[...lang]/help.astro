@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import AppScreen from '../../components/AppScreen.astro';
+import HelpToc from '../../components/HelpToc.astro';
+import type { Lang } from '../../i18n/ui';
+import { langPaths, localizedEntries, localizedPath, t } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+import atoms from '#styles/atoms.module.css';
+import prose from '#styles/prose.module.css';
+import styles from './_help.module.css';
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const tr = t(lang);
+
+const entries = await getCollection('help', ({ data }) => !data.draft);
+const sections = await Promise.all(
+  localizedEntries(entries, lang, (e, english) => e.data.anchor === english.data.anchor)
+    .toSorted((a, b) => a.data.order - b.data.order)
+    .map(async (entry) => ({ ...entry.data, Content: (await render(entry)).Content })),
+);
+const translated = sections.every((section) => section.lang === lang);
+---
+
+<BaseLayout title={tr('help.title')} description={tr('help.description')} translated={translated}>
+  <div class:list={[atoms.containerWide, styles.page]} id="top">
+    <header>
+      <h1>{tr('help.title')}</h1>
+      <p class={styles.lead}>{tr('help.lead')}</p>
+    </header>
+    <div class={styles.layout}>
+      <HelpToc label={tr('help.contents')} sections={sections} />
+      <div>
+        {sections.map(({ anchor, title, screen, screenAlt, Content }) => (
+          <section
+            id={anchor}
+            aria-labelledby={`${anchor}-title`}
+            class={styles.section}
+            data-has-screen={screen ? '' : undefined}
+          >
+            <h2 class={styles.heading} id={`${anchor}-title`}>
+              {title}
+            </h2>
+            <div class:list={[styles.body, prose.root]}>
+              <Content />
+            </div>
+            {screen && (
+              <AppScreen class={styles.screen} name={screen} alt={screenAlt ?? ''} lang={lang} />
+            )}
+            <p class={styles.top}>
+              <a href="#top">{tr('help.backToTop')}</a>
+            </p>
+          </section>
+        ))}
+        <aside class:list={[atoms.surface, styles.stuck]} aria-labelledby="stuck-title">
+          <h2 class={styles.heading} id="stuck-title">
+            {tr('help.stuckHeading')}
+          </h2>
+          <p class={styles.text}>{tr('help.stuckBody')}</p>
+          <a
+            class:list={[atoms.button, atoms.buttonPrimary]}
+            href={localizedPath('/support', lang)}
+          >
+            {tr('help.stuckLink')}
+          </a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,46 @@
+---
+import { PUBLISHER } from '../config/site';
+import type { Lang } from '../i18n/ui';
+import { localizedPath, t } from '../i18n/utils';
+import { url } from '../lib/url';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './site-footer.module.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<footer class:list={[atoms.containerWide, styles.siteFooter]}>
+  <nav aria-label={tr('footer.label')}>
+    <ul class={styles.list}>
+      <li>
+        <a class={styles.link} href={localizedPath('/privacy', lang)}>
+          {tr('footer.privacy')}
+        </a>
+      </li>
+      <li>
+        <a class={styles.link} href={localizedPath('/support', lang)}>
+          {tr('footer.support')}
+        </a>
+      </li>
+      <li>
+        <a class={styles.link} href={localizedPath('/terms', lang)}>
+          {tr('footer.terms')}
+        </a>
+      </li>
+      <li>
+        <a class={styles.link} href={url('/llms.txt')}>
+          llms.txt
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <LanguageSwitcher lang={lang} />
+  <p>© 2026 {PUBLISHER}</p>
+</footer>

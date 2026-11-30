@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    outputs:
+      skip-ci: ${{ steps.commit.outputs.skip-ci }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check commit subject
+        id: commit
+        run: |
+          subject=$(git log -1 --format=%s)
+          if [[ "$subject" == docs:* ]]; then
+            echo 'skip-ci=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  checks:
+    needs: classify
+    if: needs.classify.outputs.skip-ci != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun run css:check
+      - run: bun run css:verify
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run build
+        env:
+          PUBLIC_WEB3FORMS_KEY: e2e-test-key
+      - run: bun run deploy:check
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test
+      - run: bunx playwright test
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+      url: https://memath.app
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Check Cloudflare credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set CLOUDFLARE_API_TOKEN in the cloudflare environment."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Set CLOUDFLARE_ACCOUNT_ID in the cloudflare environment."; exit 1; }
+      - run: bun install --frozen-lockfile
+      - name: Reject unfinished legal pages
+        run: bun scripts/check-legal-todos.ts
+      - run: bun run build
+      - run: bun run deploy

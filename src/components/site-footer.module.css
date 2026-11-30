@@ -1,0 +1,35 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    margin-block-start: var(--site-section-space);
+    padding-block: var(--space-l) var(--space-xl);
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: var(--type-caption-size);
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    color: var(--color-text-secondary);
+  }
+
+  .link:hover {
+    color: var(--site-accent);
+  }
+}

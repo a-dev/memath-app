@@ -1,0 +1,51 @@
+---
+import FeedbackForm from '../../components/FeedbackForm.astro';
+import { SUPPORT_EMAIL } from '../../config/site';
+import { support } from '../../i18n/support';
+import type { Lang } from '../../i18n/ui';
+import { langPaths, localizedPath } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './_support.module.css';
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const copy = support[lang];
+const help = localizedPath('/help', lang);
+---
+
+<BaseLayout title={copy.title} description={copy.description}>
+  <div class:list={[atoms.containerProse, styles.page]}>
+    <header>
+      <h1 class={styles.title}>{copy.heading}</h1>
+      <p class={styles.lead}>{copy.intro}</p>
+    </header>
+
+    <section class:list={[atoms.surface, styles.card]} aria-labelledby="feedback-title">
+      <h2 class={styles.heading} id="feedback-title">
+        {copy.formTitle}
+      </h2>
+      <FeedbackForm lang={lang} />
+    </section>
+
+    <section aria-labelledby="contact-title">
+      <h2 class={styles.heading} id="contact-title">
+        {copy.contactTitle}
+      </h2>
+      <p class={styles.text}>
+        {copy.contactBody}{' '}
+        <a class={styles.link} href={`mailto:${SUPPORT_EMAIL}`}>
+          {SUPPORT_EMAIL}
+        </a>
+      </p>
+    </section>
+
+    <p>
+      <a class={atoms.button} href={help}>
+        {copy.helpLink}
+      </a>
+    </p>
+  </div>
+</BaseLayout>

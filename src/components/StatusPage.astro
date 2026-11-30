@@ -1,0 +1,37 @@
+---
+import atoms from '#styles/atoms.module.css';
+import styles from './status-page.module.css';
+
+interface LinkItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  code?: string;
+  heading: string;
+  body: string;
+  links: readonly LinkItem[];
+}
+
+const { code, heading, body, links } = Astro.props;
+---
+
+<section class:list={[atoms.containerProse, styles.section]}>
+  {code && (
+    <p class={styles.code} aria-hidden="true">
+      {code}
+    </p>
+  )}
+  <h1 class={styles.title}>{heading}</h1>
+  <p class={styles.text}>{body}</p>
+  <ul class={styles.list}>
+    {links.map(({ href, label }, i) => (
+      <li>
+        <a class:list={[atoms.button, i === 0 && atoms.buttonPrimary]} href={href}>
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

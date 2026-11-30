@@ -1,0 +1,141 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .play-story {
+    padding-block-end: var(--site-section-space);
+  }
+
+  .story-copy {
+    position: relative;
+    isolation: isolate;
+    max-inline-size: 52ch;
+    margin-inline: auto;
+    font-size: var(--type-lead-size);
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .text + .text {
+    margin-block-start: 1.33em;
+  }
+
+  .strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .reward {
+    margin-block: 1.25em;
+    color: var(--color-text);
+    font-family: var(--font-digits);
+    font-size: clamp(1.5rem, 1rem + 2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .reward .emphasis {
+    color: var(--color-result-answer);
+    font-style: normal;
+    text-decoration: underline wavy;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.2em;
+  }
+
+  .decoration {
+    display: none;
+    position: absolute;
+    z-index: -1;
+    opacity: 0.6;
+    font-family: var(--font-digits);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (min-width: 1000px) {
+    .decoration {
+      display: block;
+    }
+
+    .plus {
+      inset-inline-start: -6.5rem;
+      inset-block-start: 2%;
+      font-size: 9rem;
+      color: color-mix(in oklab, var(--site-accent) 35%, var(--color-background));
+      rotate: -12deg;
+    }
+
+    .times {
+      inset-inline-end: -5rem;
+      inset-block-start: 14%;
+      font-size: 3rem;
+      color: color-mix(in oklab, var(--color-emphasis) 35%, var(--color-background));
+      rotate: 12deg;
+    }
+
+    .divide {
+      inset-inline-start: -5.5rem;
+      inset-block-start: 40%;
+      font-size: 7rem;
+      color: color-mix(in oklab, var(--color-result-answer) 35%, var(--color-background));
+      rotate: 15deg;
+    }
+
+    .minus {
+      inset-inline-end: -5rem;
+      inset-block-start: 48%;
+      font-size: 5rem;
+      color: color-mix(in oklab, var(--site-accent) 30%, var(--color-background));
+      rotate: -15deg;
+    }
+
+    .times2 {
+      inset-inline-start: -5rem;
+      inset-block-start: 78%;
+      font-size: 2.5rem;
+      color: color-mix(in oklab, var(--color-emphasis) 30%, var(--color-background));
+      rotate: -10deg;
+    }
+
+    .plus2 {
+      inset-inline-end: -4rem;
+      inset-block-start: 88%;
+      font-size: 8rem;
+      color: color-mix(in oklab, var(--color-result-answer) 35%, var(--color-background));
+      rotate: 18deg;
+    }
+  }
+
+  @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .decoration {
+        transform-origin: 50% -1.5rem;
+        /* CSS Modules treats auto as a scoped name inside the animation shorthand. */
+        animation-name: cradle-swing;
+        animation-duration: auto;
+        animation-timing-function: ease-in-out;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+
+      .decoration:nth-child(even) {
+        animation-direction: reverse;
+      }
+
+      @keyframes cradle-swing {
+        0%,
+        50%,
+        100% {
+          transform: rotate(-12deg);
+        }
+
+        25%,
+        75% {
+          transform: rotate(12deg);
+        }
+      }
+    }
+  }
+}

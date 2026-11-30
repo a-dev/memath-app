@@ -1,0 +1,196 @@
+@import './layers.css';
+@import './vars/colors.css' layer(base);
+@import './vars/spacing.css' layer(base);
+@import './vars/shape.css' layer(base);
+@import './vars/size.css' layer(base);
+@import './vars/fonts.css' layer(base);
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    hanging-punctuation: first last;
+  }
+}
+
+@layer base {
+  @font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/outfit/files/outfit-latin-400-normal.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 600;
+    src: url('@fontsource/outfit/files/outfit-latin-600-normal.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/outfit/files/outfit-latin-700-normal.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Fredoka';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 500;
+    src: url('@fontsource/fredoka/files/fredoka-latin-500-normal.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Fredoka';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 600;
+    src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2');
+  }
+
+  /* Squircle corners. Every radius in the design is the plain border-radius
+ * that browsers without corner-shape draw. Where corner-shape exists, the
+ * radius grows by 1.715 so the squircle covers the same corner area and
+ * the corners read the same size (ratio from
+ * https://a-dev.github.io/probes/corner-shape/, default fallback). */
+  :root {
+    --site-radius-scale: 1;
+  }
+
+  @supports (corner-shape: squircle) {
+    :root {
+      --site-radius-scale: 1.715;
+    }
+
+    *,
+    ::before,
+    ::after {
+      corner-shape: squircle;
+    }
+  }
+
+  :root {
+    --font-text: 'Outfit', system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', sans-serif;
+    --font-digits: 'Fredoka', var(--font-text);
+
+    --site-content-width: 68ch;
+    --site-wide-width: 1120px;
+    --site-gutter: var(--space-m);
+    --site-section-space: clamp(var(--space-xxl), 8vw, 96px);
+    --site-focus-ring: 3px solid var(--site-accent-fill);
+    --site-badge-soon-opacity: 0.45;
+    /* The app's light accent (#0A73FC) is 4.1:1 on the background, under WCAG AA for text. The site
+     uses one step darker (5.0:1) for links and filled buttons; dark mode keeps the app's values. */
+    --site-accent: light-dark(
+      oklch(53.8284083893% 0.201843363596 258.808381014),
+      var(--color-accent)
+    );
+    --site-accent-fill: light-dark(
+      oklch(53.8284083893% 0.201843363596 258.808381014),
+      var(--color-accent-fill)
+    );
+    --site-field-border: light-dark(var(--palette-brand-gray), var(--color-field-border));
+    --site-todo-bg: oklch(90.9680942938% 0.144007866166 95.1119734249);
+    --site-todo-text: oklch(30.0617218148% 0.061431215797 89.7750988953);
+
+    color-scheme: light dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-text);
+    font-size: var(--type-body-size);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img,
+  picture,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--type-header-family);
+    font-weight: var(--type-header-weight);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  a {
+    color: var(--site-accent);
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 0.08em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 0.14em;
+  }
+
+  :focus-visible {
+    outline: var(--site-focus-ring);
+    outline-offset: 3px;
+    border-radius: calc(4px * var(--site-radius-scale));
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--site-accent-fill) 25%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Japanese (8.4): Outfit and Fredoka have no kana or kanji, so those fall back to the system
+   Japanese font, as in the app. Break lines between phrases, not inside words, where supported. */
+  :lang(ja) {
+    --font-text:
+      'Outfit', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI',
+      Meiryo, system-ui, sans-serif;
+    line-break: strict;
+    word-break: auto-phrase;
+  }
+
+  :lang(ja) body {
+    line-height: 1.7;
+  }
+}

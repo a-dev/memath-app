@@ -1,0 +1,149 @@
+---
+import heroFont from '@fontsource/fredoka/files/fredoka-latin-600-normal.woff2?url';
+
+import FaqSection from '../../components/FaqSection.astro';
+import FeatureList from '../../components/FeatureList.astro';
+import PlayStory from '../../components/PlayStory.astro';
+import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
+import StoreBadges from '../../components/StoreBadges.astro';
+import SymbolDemo from '../../components/SymbolDemo.astro';
+import { SHOW_PRICING } from '../../config/site';
+import { features, landing, pricing, screens } from '../../i18n/landing';
+import { faq } from '../../i18n/support';
+import type { Lang } from '../../i18n/ui';
+import { langPaths, localizedPath } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+import atoms from '#styles/atoms.module.css';
+import utilities from '#styles/utilities.module.css';
+import styles from './_index.module.css';
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const copy = landing[lang];
+const plan = pricing[lang];
+const questions = faq[lang];
+const STEPS = [
+  { symbol: '7', total: '7' },
+  { symbol: '+ 4', total: '11' },
+  { symbol: '− 2', total: '9' },
+  { symbol: '× 3', total: '27' },
+];
+---
+
+<BaseLayout description={copy.description} faqItems={questions.items}>
+  {lang !== 'ja' && (
+    <link slot="head" rel="preload" href={heroFont} as="font" type="font/woff2" crossorigin />
+  )}
+  <section class:list={[atoms.containerWide, styles.hero]}>
+    <div>
+      <h1 class={styles.title}>{copy.heroTitle}</h1>
+      <p class={styles.lead}>{copy.heroPitch}</p>
+      <StoreBadges lang={lang} />
+    </div>
+    <SymbolDemo label={copy.demoLabel} pauseLabel={copy.demoPause} playLabel={copy.demoPlay} />
+  </section>
+
+  {lang === 'en' && <PlayStory />}
+
+  <section class={styles.gallerySection} aria-labelledby="gallery-title">
+    <h2 class:list={[atoms.containerWide, styles.heading]} id="gallery-title">
+      {copy.galleryTitle}
+    </h2>
+    <ScreenshotGallery
+      screens={screens[lang]}
+      lang={lang}
+      label={copy.galleryLabel}
+      prevLabel={copy.galleryPrev}
+      nextLabel={copy.galleryNext}
+    />
+  </section>
+
+  <section class:list={[atoms.containerWide, styles.rule]} aria-labelledby="rule-title">
+    <h2 class={styles.heading} id="rule-title">
+      {copy.ruleTitle}
+    </h2>
+    <div class={styles.ruleBody}>
+      <p class={styles.text}>{copy.ruleBody1}</p>
+      <ol class={styles.steps} aria-label={copy.ruleStepsLabel}>
+        {STEPS.map(({ symbol, total }) => (
+          <li class:list={[atoms.surface, styles.item]}>
+            <span class={styles.op}>{symbol}</span>
+            <span class={styles.total}>
+              <span class={utilities.visuallyHidden}> = </span>
+              {total}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class={styles.text}>{copy.ruleBody2}</p>
+      <p class={styles.text}>
+        <a class={styles.link} href={localizedPath('/help', lang) + '#left-to-right'}>
+          {copy.ruleLink}
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class:list={[atoms.containerWide, styles.features]} aria-labelledby="features-title">
+    <h2 class={styles.heading} id="features-title">
+      {copy.featuresTitle}
+    </h2>
+    <FeatureList groups={features[lang]} />
+  </section>
+
+  {SHOW_PRICING && (
+    <section class:list={[atoms.containerWide, styles.pricing]} aria-labelledby="pricing-title">
+      <h2 class={styles.heading} id="pricing-title">
+        {plan.title}
+      </h2>
+      <div class={styles.plans}>
+        <div class:list={[atoms.surface, styles.plan]}>
+          <h3>{plan.freeTitle}</h3>
+          <ul class={styles.list}>
+            {plan.free.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class:list={[atoms.surface, styles.plan]}>
+          <h3>{plan.fullTitle}</h3>
+          <ul class={styles.list}>
+            {plan.full.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class={styles.text}>{plan.note}</p>
+    </section>
+  )}
+
+  <section class:list={[atoms.containerWide, styles.cta]} aria-labelledby="cta-title">
+    <h2 class={styles.heading} id="cta-title">
+      {copy.ctaTitle}
+    </h2>
+    <p class={styles.text}>{copy.ctaBody}</p>
+    <StoreBadges class={styles.badges} lang={lang} />
+    <ul class={styles.more}>
+      <li>
+        <a class={styles.link} href={localizedPath('/help', lang)}>
+          {copy.ctaHelp}
+        </a>
+      </li>
+      <li>
+        <a class={styles.link} href={localizedPath('/support', lang)}>
+          {copy.ctaSupport}
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection
+    title={copy.faqTitle}
+    questions={questions.items}
+    moreLabel={questions.more}
+    helpPath={localizedPath('/help', lang)}
+  />
+</BaseLayout>

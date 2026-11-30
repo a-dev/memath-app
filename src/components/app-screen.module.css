@@ -1,0 +1,21 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .phone {
+    width: var(--_width, 200px);
+    margin: 0;
+    padding: var(--_padding, 5px);
+    border-radius: calc(var(--_outer-radius, 32px) * var(--site-radius-scale));
+  }
+
+  .image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 1834;
+    border-radius: calc(
+      (var(--_outer-radius, 32px) - var(--_padding, 5px)) * var(--site-radius-scale)
+    );
+    background: var(--color-background);
+  }
+}

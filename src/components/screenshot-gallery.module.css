@@ -1,0 +1,121 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .gallery {
+    --inset: max(
+      var(--site-gutter),
+      calc((100% - var(--site-wide-width)) / 2 + var(--site-gutter))
+    );
+
+    display: flex;
+    gap: var(--space-l);
+    margin: 0;
+    padding: var(--space-s) var(--inset) var(--space-l);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+    anchor-name: --gallery;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .phone {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  @keyframes phone-in-out {
+    from,
+    to {
+      opacity: 0.35;
+      scale: 0.9;
+    }
+    20%,
+    80% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .phone {
+        animation: phone-in-out linear both;
+        animation-timeline: view(inline);
+        animation-range: cover;
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    @supports selector(::scroll-button(*)) {
+      .gallery::scroll-button(*) {
+        position: absolute;
+        position-anchor: --gallery;
+        inset-block-start: anchor(center);
+        translate: 0 -50%;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        aspect-ratio: 1;
+        border: 2px solid var(--color-card-border);
+        border-radius: 50%;
+        corner-shape: round;
+        background: color-mix(in oklab, var(--color-background) 88%, transparent);
+        color: var(--color-text);
+        font-family: var(--font-digits);
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.9;
+      }
+
+      .gallery::scroll-button(inline-start) {
+        content: '‹';
+        content: '‹' / var(--_prev-label);
+        inset-inline-start: calc(anchor(start) + var(--site-gutter));
+      }
+
+      .gallery::scroll-button(inline-end) {
+        content: '›';
+        content: '›' / var(--_next-label);
+        inset-inline-end: calc(anchor(end) + var(--site-gutter));
+      }
+
+      .gallery::scroll-button(*):hover {
+        opacity: 1;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .gallery::scroll-button(*) {
+          transition:
+            opacity 0.2s,
+            scale 0.2s;
+        }
+
+        .gallery::scroll-button(*):hover {
+          scale: 1.08;
+        }
+      }
+
+      .gallery::scroll-button(*):focus-visible {
+        outline: var(--site-focus-ring);
+        outline-offset: 2px;
+      }
+
+      /* The browser disables the button at the scroll edge; hide it there. */
+      .gallery::scroll-button(*):disabled {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}

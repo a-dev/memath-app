@@ -1,0 +1,34 @@
+---
+import type { FaqItem } from '../i18n/support';
+
+import atoms from '#styles/atoms.module.css';
+import styles from './faq-section.module.css';
+
+interface Props {
+  title: string;
+  questions: readonly FaqItem[];
+  moreLabel: string;
+  helpPath: string;
+}
+
+const { title, questions, moreLabel, helpPath } = Astro.props;
+---
+
+<section class:list={[atoms.containerWide, styles.root]} aria-labelledby="faq-title">
+  <h2 class={styles.title} id="faq-title">
+    {title}
+  </h2>
+  <div class={styles.list}>
+    {questions.map(({ question, answer, anchor }) => (
+      <details class:list={[atoms.surface, styles.details]}>
+        <summary class={styles.summary}>{question}</summary>
+        <p class={styles.answer}>
+          {answer}{' '}
+          <a class={styles.link} href={`${helpPath}#${anchor}`}>
+            {moreLabel}
+          </a>
+        </p>
+      </details>
+    ))}
+  </div>
+</section>

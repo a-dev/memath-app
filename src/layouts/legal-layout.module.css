@@ -1,0 +1,61 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .legal {
+    max-width: none;
+    padding-block-start: var(--space-xl);
+  }
+
+  .binding {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--site-accent);
+    background: var(--color-surface);
+    font-weight: 600;
+  }
+
+  .updated {
+    color: var(--color-text-secondary);
+  }
+
+  .toc {
+    margin-block-start: var(--space-l);
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .toc .heading {
+    margin-block-start: 0;
+    font-size: var(--type-subtitle-size);
+  }
+
+  .toc .ordered-list {
+    margin-block-start: var(--space-s);
+    padding-inline-start: 1.4em;
+  }
+
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+  }
+
+  @media (min-width: 960px) {
+    .toc a {
+      min-height: auto;
+      padding-block: 0.2em;
+    }
+  }
+
+  .legal :global(h2) {
+    scroll-margin-top: var(--space-l);
+  }
+
+  .legal :is(.todo, :global(mark.todo)) {
+    padding: 0.05em 0.3em;
+    border-radius: calc(4px * var(--site-radius-scale));
+    background: var(--site-todo-bg);
+    color: var(--site-todo-text);
+    font-weight: 600;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}

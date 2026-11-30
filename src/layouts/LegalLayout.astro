@@ -1,0 +1,61 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+import { DEFAULT_LANG, type Lang } from '../i18n/ui';
+import { t } from '../i18n/utils';
+import BaseLayout from './BaseLayout.astro';
+
+import atoms from '#styles/atoms.module.css';
+import prose from '#styles/prose.module.css';
+import styles from './legal-layout.module.css';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  lastUpdated: Date | string;
+  headings: MarkdownHeading[];
+  translated: boolean;
+}
+
+const { lang, title, description, lastUpdated, headings, translated } = Astro.props;
+const tr = t(lang);
+const toc = headings.filter((heading) => heading.depth === 2);
+const isTodo = typeof lastUpdated === 'string';
+---
+
+<BaseLayout title={title} description={description} translated={translated}>
+  <article class:list={[atoms.containerProse, styles.legal, prose.root]}>
+    <h1>{title}</h1>
+    {lang !== DEFAULT_LANG && translated && (
+      <p class={styles.binding} role="note">
+        {tr('legal.binding')}
+      </p>
+    )}
+    <p class={styles.updated}>
+      {tr('legal.lastUpdated')}{' '}
+      {isTodo ? (
+        <mark class={styles.todo}>{lastUpdated}</mark>
+      ) : (
+        <time datetime={lastUpdated.toISOString().slice(0, 10)}>
+          {lastUpdated.toLocaleDateString(lang, { dateStyle: 'long', timeZone: 'UTC' })}
+        </time>
+      )}
+    </p>
+    {toc.length > 1 && (
+      <nav class:list={[atoms.surface, styles.toc]} aria-labelledby="toc-heading">
+        <h2 class={styles.heading} id="toc-heading">
+          {tr('legal.contents')}
+        </h2>
+        <ol class={styles.orderedList}>
+          {toc.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <slot />
+  </article>
+</BaseLayout>

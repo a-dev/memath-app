@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import { langPaths, localizedEntries } from '../../i18n/utils';
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('legal');
+  const slugOf = (entry: (typeof entries)[number]) => entry.id.slice(entry.id.indexOf('/') + 1);
+  return langPaths().flatMap(({ params, props: { lang } }) =>
+    localizedEntries(entries, lang, (e, english) => slugOf(e) === slugOf(english)).map((entry) => ({
+      params: { ...params, legal: slugOf(entry) },
+      props: { lang, entry },
+    })),
+  );
+}
+
+const { lang, entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<LegalLayout {...entry.data} lang={lang} translated={entry.data.lang === lang} headings={headings}>
+  <Content />
+</LegalLayout>

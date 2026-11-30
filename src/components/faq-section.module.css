@@ -1,0 +1,100 @@
+@import '#styles/layers.css';
+
+@layer ui {
+  .root {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xl);
+    padding-block-start: var(--site-section-space);
+    border-block-start: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .title {
+    font-size: clamp(2rem, 1rem + 4.5vw, 3rem);
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-l);
+    width: min(100%, var(--site-content-width));
+    text-align: start;
+  }
+
+  .details {
+    padding-inline: var(--space-xs);
+    padding-block: var(--space-s);
+  }
+
+  .summary {
+    display: flex;
+    gap: var(--space-m);
+    justify-content: space-between;
+    align-items: start;
+    min-height: var(--touch-min);
+    padding: var(--space-s) var(--space-m);
+    font-weight: 600;
+    font-size: var(--type-lead-size);
+    line-height: var(--type-lead-line);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary::after {
+    content: '+';
+    content: '+' / '';
+    flex: none;
+    color: var(--site-accent);
+    font-family: var(--font-digits);
+    transform-origin: center;
+  }
+
+  .details[open] .summary::after {
+    content: '−';
+    content: '−' / '';
+    transform: rotate(180deg) translateY(-0.2em);
+  }
+
+  .summary:focus-visible {
+    outline: var(--site-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-m);
+  }
+
+  .answer {
+    padding: 0 var(--space-m) var(--space-m);
+    color: var(--color-text-secondary);
+    font-size: var(--type-lead-size);
+    line-height: var(--type-lead-line);
+  }
+
+  .link {
+    color: var(--site-accent);
+    font-weight: 600;
+  }
+
+  @keyframes faq-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .summary::after {
+      transition: transform 180ms ease;
+    }
+
+    .answer {
+      animation: faq-reveal 180ms ease both;
+    }
+  }
+}

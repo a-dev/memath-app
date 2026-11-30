@@ -1,0 +1,136 @@
+---
+import { SITE_NAME, SITE_URL } from '../config/site';
+import { APP_STORE_ID, isLive, STORES } from '../config/stores';
+import { DEFAULT_LANG, LOCALES, type Lang } from '../i18n/ui';
+import { localizedPath, pagePath, t } from '../i18n/utils';
+import { url } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  /** Page name. Omit on the Landing page: it gets "Memath — Speed Math Game". */
+  title?: string;
+  description: string;
+  ogImage?: string;
+  noindex?: boolean;
+  faqItems?: readonly { question: string; answer: string }[];
+}
+
+const { lang, title, description, ogImage = '/og.png', noindex = false, faqItems } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — ${t(lang)('site.tagline')}`;
+// `build.format: 'file'` reports `/index.html` and `/help.html`; the served URLs are `/` and `/help`.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(path, Astro.site).href;
+const markdown = path.endsWith('/') ? `${path}index.md` : `${path}.md`;
+const route = pagePath(Astro.url);
+const appStore =
+  !noindex && route === '/'
+    ? STORES.filter(isLive).find(({ id }) => id === 'app-store')
+    : undefined;
+const appId = `${SITE_URL}/#app`;
+
+const socialLocales = {
+  en: 'en_US',
+  es: 'es_ES',
+  de: 'de_DE',
+  ja: 'ja_JP',
+} satisfies Record<Lang, string>;
+
+const socialImageAlt = {
+  en: 'Memath logo with a speed math example: (7 + 4 − 2) × 3 = 27.',
+  es: 'Logotipo de Memath y un ejemplo de cálculo contrarreloj: (7 + 4 − 2) × 3 = 27.',
+  de: 'Memath-Logo mit einer Rechenaufgabe auf Zeit: (7 + 4 − 2) × 3 = 27.',
+  ja: 'Memathのロゴとスピード計算の例「(7 + 4 − 2) × 3 = 27」。',
+} satisfies Record<Lang, string>;
+
+const alternates = LOCALES.map((locale) => ({
+  hreflang: locale,
+  href: new URL(localizedPath(route, locale), Astro.site).href,
+}));
+const image = new URL(url(ogImage), Astro.site).href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: lang,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: fullTitle,
+      description,
+      inLanguage: lang,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      ...(appStore && { mainEntity: { '@id': appId } }),
+    },
+    ...(appStore
+      ? [
+          {
+            '@type': 'MobileApplication',
+            '@id': appId,
+            name: SITE_NAME,
+            operatingSystem: 'iOS',
+            applicationCategory: 'GameApplication',
+            installUrl: appStore.url,
+            offers: { '@type': 'Offer', url: appStore.url, price: 0 },
+          },
+        ]
+      : []),
+    ...(faqItems?.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            '@id': `${canonical}#faq`,
+            url: canonical,
+            inLanguage: lang,
+            mainEntity: faqItems.map(({ question, answer }) => ({
+              '@type': 'Question',
+              name: question,
+              acceptedAnswer: { '@type': 'Answer', text: answer },
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{appStore && <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />}
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<link rel="canonical" href={canonical} />
+{!noindex && <link rel="alternate" type="text/markdown" href={markdown} />}
+{noindex && <meta name="robots" content="noindex" />}
+{!noindex &&
+  alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
+{!noindex && (
+  <link
+    rel="alternate"
+    hreflang="x-default"
+    href={alternates.find((a) => a.hreflang === DEFAULT_LANG)?.href}
+  />
+)}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{ogImage === '/og.png' && <meta property="og:image:alt" content={socialImageAlt[lang]} />}
+<meta property="og:locale" content={socialLocales[lang]} />
+{!noindex &&
+  LOCALES.filter((locale) => locale !== lang).map((locale) => (
+    <meta property="og:locale:alternate" content={socialLocales[locale]} />
+  ))}
+<meta name="twitter:card" content="summary_large_image" />
+
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafb" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1C1E" />
